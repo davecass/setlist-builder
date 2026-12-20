@@ -1,7 +1,7 @@
 /* Keeps a copy of the app on the device so it opens without a connection.
    Online, the newest version is always fetched first. */
-const PREFIX = 'setlist-builder-', CACHE = PREFIX + '1';
-const FILES = ['./', 'icon.png', 'manifest.webmanifest'];
+const PREFIX = 'setlist-builder-', CACHE = PREFIX + '2';
+const FILES = ['./', 'icon.png', 'apple-touch-icon.png', 'manifest.webmanifest'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;600;700&display=swap';
 
 async function saveFonts(cache) {

@@ -1,11 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Band setlist builder</title>
+<title>Setlist Builder</title>
 <link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14489c">
-<meta name="apple-mobile-web-app-title" content="Setlists">
+<meta name="apple-mobile-web-app-title" content="Setlist Builder">
+<meta name="application-name" content="Setlist Builder">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setlist Builder">
+<meta property="og:title" content="Setlist Builder">
+<meta property="og:description" content="Create timed sets for your band by singer, song quality and style.">
+<meta property="og:url" content="https://davecass.github.io/setlist-builder/">
+<meta property="og:image" content="https://davecass.github.io/setlist-builder/icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="White guitar pick with a setlist on a blue background">
+<meta name="twitter:card" content="summary">
 <meta name="description" content="Setlist builder for cover bands: create timed sets by singer, song quality and style.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;600;700&display=swap">
 <style>
@@ -25,14 +36,17 @@ label{font-size:14px;font-weight:600;display:block}.row{display:flex;flex-wrap:w
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#ctl{display:grid;grid-template-columns:2fr 1.3fr repeat(3,1fr);gap:12px;margin:18px 0 6px}
+#ctl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) 76px minmax(0,1fr) minmax(0,1fr);gap:12px;margin:18px 0 6px}
 #spin{background:var(--tape);font:600 22px/1.2 "Oswald","Arial Narrow",sans-serif;min-height:62px;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #msg{min-height:1.5em}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px}
 .trio fieldset{border:0;border-top:1px solid #6f93cf;margin:0;padding:6px 0 0}.trio legend{float:left;width:100%;padding:0;font-weight:700;font-size:16px}.trio .chk{clear:both;font-weight:400}
 #make{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:16px 0}#make #undo{min-height:62px;min-width:88px}
 #acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#crit{font-size:20px;margin-top:20px}.trio select{margin-bottom:2px}
-#ctl{align-items:end}.trio .chk{line-height:1.25}
+#ctl{align-items:end}
+#ctl input,#ctl select{-webkit-appearance:none;appearance:none;display:block;height:46px;min-height:46px;max-width:100%;margin:0;line-height:1.25}
+#ctl input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+#ctl select{padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23101a2b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center}.trio .chk{line-height:1.25}
 @media(max-width:900px){.trio{gap:14px}}
 @media(max-width:600px){.trio{grid-template-columns:repeat(2,minmax(0,1fr))}#acts{grid-template-columns:1fr 1fr}}
 #papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:34px 22px;margin-top:34px;align-items:start}
@@ -51,7 +65,7 @@ label{font-size:14px;font-weight:600;display:block}.row{display:flex;flex-wrap:w
 .grip{background:none;border:0;padding:0;width:26px;color:#8a9ab3;cursor:grab;touch-action:none;flex:none;font-size:20px;line-height:1}
 .paper li.over{box-shadow:0 -4px 0 #4f97ef}.paper li.under{box-shadow:0 4px 0 #4f97ef}.paper li.drag{opacity:.4}
 .tag{display:inline-block;border-radius:4px;padding:0 6px;font-weight:600;font-size:13px;background:#e3edfa;color:#0c2d66}.tag.q1{background:#ffe1d6;color:#8a2a0b}.tag.q3{background:#14489c;color:#fff}
-@media(max-width:640px){#ctl{grid-template-columns:repeat(3,1fr)}#ctl label:nth-child(-n+2){grid-column:1/-1}}
+@media(max-width:640px){#ctl{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}#ctl label:nth-child(-n+2){grid-column:1/-1}}
 </style>
 <section class="band"><div class="in">
 <h1>Setlist builder</h1>
