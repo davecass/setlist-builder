@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Band setlist builder</title>
+<meta name="description" content="Setlist builder for cover bands: create timed sets by singer, song quality and style.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--main:#14489c;--deep:#0c2d66;--ink:#101a2b;--paper:#fff;--tape:#b5dcff;--mute:#51607a;--line:#d8e0ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--main);color:#fff;font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.08;margin:0}h1{font:600 clamp(32px,5vw,50px)/1.05 "Oswald","Arial Narrow",sans-serif}h2{font-size:28px}
+p{margin:.4em 0;max-width:68ch}
+button,input,select,textarea{font:inherit;color:var(--ink);min-height:44px;border-radius:6px;border:1px solid #9fb0c8;background:#fff;padding:8px 12px;width:100%}
+button{width:auto;font-weight:600;cursor:pointer;border-color:transparent}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 6px #101a2b}
+label{font-size:14px;font-weight:600;display:block}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ghost{background:transparent;color:inherit;border-color:currentColor}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--deep)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#ctl{display:grid;grid-template-columns:2fr 1.3fr repeat(3,1fr);gap:12px;margin:18px 0 6px}
+#spin{background:var(--tape);font:600 22px/1.2 "Oswald","Arial Narrow",sans-serif;min-height:62px;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#msg{min-height:1.5em}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px}
+.trio fieldset{border:0;border-top:1px solid #6f93cf;margin:0;padding:6px 0 0}.trio legend{float:left;width:100%;padding:0;font-weight:700;font-size:16px}.trio .chk{clear:both;font-weight:400}
+#make{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:16px 0}#make #undo{min-height:62px;min-width:88px}
+#acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#crit{font-size:20px;margin-top:20px}.trio select{margin-bottom:2px}
+#ctl{align-items:end}.trio .chk{line-height:1.25}
+@media(max-width:900px){.trio{gap:14px}}
+@media(max-width:600px){.trio{grid-template-columns:repeat(2,minmax(0,1fr))}#acts{grid-template-columns:1fr 1fr}}
+#papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:34px 22px;margin-top:34px;align-items:start}
+.paper{background:var(--paper);color:var(--ink);padding:30px 16px 16px;position:relative;box-shadow:0 10px 0 -2px var(--deep)}
+.paper::before{content:"";position:absolute;top:-13px;left:50%;width:120px;height:27px;margin-left:-60px;background:var(--tape);transform:rotate(-2deg)}
+.paper header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.paper h2{font:600 26px/1.1 "Oswald","Arial Narrow",sans-serif}
+.bars{display:flex;align-items:flex-end;gap:3px;height:42px;margin:10px 0;border-bottom:2px solid var(--ink)}.bars i{flex:1;background:var(--main)}
+.paper ol{list-style:none;margin:0;padding:0}.paper li{border-bottom:1px solid var(--line)}
+.song{display:flex;align-items:center}.song .t{flex:1;text-align:left;background:none;padding:7px 4px;border:0;font-weight:400}
+.t b{font:600 19px/1.2 "Oswald","Arial Narrow",sans-serif;display:block;overflow-wrap:anywhere}.t small{font-size:13px;color:var(--mute)}
+.lock{background:none;font-size:14px;padding:8px;color:var(--mute);flex:none}.lock[aria-pressed=true]{background:var(--main);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}.acts button{background:#e3edfa;font-size:14px;padding:6px 10px}
+.note{font-size:14px;color:var(--mute)}
+#shows button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 0}.bars{margin-top:2px!important}.bars button{flex:1;min-height:0;padding:0;border:0;border-radius:0;height:100%;background:none;display:flex;align-items:flex-end}.bars i{display:block;width:100%}.bars [aria-expanded=true] i{outline:3px solid var(--ink);outline-offset:-3px}.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-bottom:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.grip{background:none;border:0;padding:0;width:26px;color:#8a9ab3;cursor:grab;touch-action:none;flex:none;font-size:20px;line-height:1}
+.paper li.over{box-shadow:0 -4px 0 #4f97ef}.paper li.under{box-shadow:0 4px 0 #4f97ef}.paper li.drag{opacity:.4}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-weight:600;font-size:13px;background:#e3edfa;color:#0c2d66}.tag.q1{background:#ffe1d6;color:#8a2a0b}.tag.q3{background:#14489c;color:#fff}
+@media(max-width:640px){#ctl{grid-template-columns:repeat(3,1fr)}#ctl label:nth-child(-n+2){grid-column:1/-1}}
+</style>
+<section class="band"><div class="in">
+<h1>Setlist builder</h1>
+<p id="sampleNote">These are made-up sample songs. Import a playlist or add your own songs to replace them.</p>
+<div class="row" id="shows" role="group" aria-label="Your shows" style="margin-top:16px"></div>
+<div id="ctl">
+<label for="venue">Venue<input id="venue" list="venues" autocomplete="off"><datalist id="venues"></datalist></label>
+<label for="date">Show date<input id="date" type="date"></label>
+<label for="n">Sets<select id="n"><option>1<option>2<option>3<option>4</select></label>
+<label for="m">Minutes per set<input id="m" type="number" min="10" max="180" step="5"></label>
+<label for="g">Gap, seconds<input id="g" type="number" min="0" max="180" step="5"></label>
+</div>
+<h2 id="crit">What goes in your sets</h2><p id="match" style="margin:2px 0 10px"></p>
+<div class="trio" role="group" aria-labelledby="crit">
+<fieldset><legend>Singer</legend><select id="ps" aria-label="Which singer"></select><label class="chk"><input type="checkbox" id="singer">No singer three in a row</label></fieldset>
+<fieldset><legend>Quality</legend><select id="pq" aria-label="Which quality"><option value="">Any quality<option value="2">Solid or strong<option value="3">Strong only</select><label class="chk"><input type="checkbox" id="shaky">Follow shaky songs with strong ones</label></fieldset>
+<fieldset><legend>Style</legend><select id="py" aria-label="Which style"></select><label class="chk"><input type="checkbox" id="style">One style per set</label></fieldset>
+<fieldset><legend>Energy</legend><label class="chk"><input type="checkbox" id="slow">No slow songs back to back</label></fieldset>
+<fieldset><legend>Key and tuning</legend><label class="chk"><input type="checkbox" id="key">Vary the key</label><label class="chk"><input type="checkbox" id="tune">Group tunings together</label></fieldset>
+<fieldset><legend>Repeats</legend><label class="chk"><input type="checkbox" id="rep">Avoid songs from my last show here</label></fieldset>
+</div>
+<div id="make"><button id="spin">Create sets</button><button id="undo" class="ghost">Undo</button></div>
+<div id="acts"><button id="spGo" class="ghost">Import playlist</button><button id="addGo" class="ghost">Add songs</button><button id="stageBtn" class="ghost">Stage view</button><button id="copy" class="ghost">Copy as text</button></div>
+<p id="msg" role="status"></p>
+<div id="papers"></div>
+</div></section>
+<style>
+#lib{background:#fff;color:var(--ink)}#list{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px}
+#list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 0}#list div{flex:1 1 170px}@media(max-width:640px){#list div{flex:1 1 calc(100% - 40px)}}#list select{width:auto;font-size:14px;padding:6px 8px}#list .pk{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--main)}#list small{display:block;color:var(--mute);font-size:14px}#list button{background:#e3edfa;font-size:14px}
+form{background:#edf4fd;padding:16px;margin:16px 0}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:12px}
+#lib .main{background:var(--main);color:#fff}textarea{min-height:150px}
+</style>
+<section id="lib" class="band"><div class="in">
+<div class="row" style="justify-content:space-between"><h2>Your songs</h2><span id="count"></span></div>
+<div class="row" style="margin-top:12px"><button class="main" id="addBtn">Add a song</button><button class="main" id="spBtn">Import a Spotify playlist</button><button class="ghost" id="pasteBtn">Paste a list</button><button class="ghost" id="bulkBtn" aria-expanded="false">Edit several</button><button class="ghost" id="backup">Copy my songs</button></div>
+<form id="sf" hidden><div class="f">
+<label for="ft">Title<input id="ft" required></label><label for="fa">Artist<input id="fa"></label><label for="fs">Singer in your band<input id="fs"></label><label for="fy">Style<input id="fy"></label><label for="fk">Key<input id="fk" placeholder="Am"></label>
+<label for="fb">Tempo, BPM<input id="fb" type="number" min="30" max="300"></label><label for="fl">Length<input id="fl" placeholder="3:45"></label>
+<label for="fe">Energy<select id="fe"><option value="1">1, ballad<option value="2">2, slow<option value="3">3, medium<option value="4">4, upbeat<option value="5">5, full tilt</select></label>
+<label for="fr">Best spot<select id="fr"><option value="">Anywhere<option value="o">Opener<option value="c">Closer</select></label>
+<label for="fq">How well we play it<select id="fq"><option value="1">Shaky<option value="2">Solid<option value="3">Strong</select></label>
+<label for="fu">Tuning or instrument<input id="fu" list="tunings" placeholder="Standard"><datalist id="tunings"></datalist></label>
+<label for="fw">Status<select id="fw"><option value="">Ready to play<option value="l">Still learning</select></label>
+<label for="fn">Note<input id="fn" placeholder="Sam starts"></label></div>
+<div class="row"><button class="main">Save song</button><button type="button" class="ghost" id="sfx">Done</button></div><p id="sfm" role="status"></p></form>
+<form id="spf" hidden><b>Bring in a playlist</b>
+<ol style="margin:8px 0;padding-left:1.3em"><li>On a computer, open <a href="https://exportify.app/" target="_blank" rel="noopener">exportify.app</a> and sign in with Spotify.</li><li>Export your band's playlist. If you see an option to include audio features, turn it on.</li><li>Choose the downloaded CSV file here. You can pick several.</li></ol>
+<p class="note">Exportify is a free outside tool, not made by Spotify or by this page. You can remove its access afterwards in your Spotify account, under apps.</p>
+<label for="spx">Playlist files (CSV)<input id="spx" type="file" accept=".csv,text/csv" multiple></label>
+<label class="chk"><input type="checkbox" id="spr">Replace the songs already here</label>
+<label class="chk"><input type="checkbox" id="spy">Use each playlist's name as the style</label>
+<div class="row"><button class="main">Import playlist</button><button type="button" class="ghost" id="spc">Cancel</button></div><p id="spm" role="status"></p></form>
+<form id="pf" hidden><label for="pt">One song per line: title | singer | key | BPM | length | energy 1 to 5 | o or c for opener or closer | artist | style | tuning | rating 1 to 3 | l if still learning | note</label><p class="note">Only the title is required. Blank lengths count as 4:00 and blank energy as 3.</p>
+<textarea id="pt" placeholder="First song | Sam | G | 120 | 3:45 | 4"></textarea>
+<label class="chk"><input type="checkbox" id="prep">Replace the songs already here</label>
+<div class="row"><button class="main">Import songs</button><button type="button" class="ghost" id="pfx">Cancel</button></div></form>
+<label for="q" style="margin-top:16px">Search by song, singer, artist, style or rating<input id="q" type="search" placeholder="shaky"></label>
+<form id="bf" hidden><b id="bn">Tick songs below</b><p class="note">Only the boxes you fill in will change.</p><div class="f">
+<label for="bs">Singer<input id="bs"></label><label for="by">Style<input id="by"></label><label for="bu">Tuning<input id="bu" list="tunings" placeholder="Type Standard to clear"></label>
+<label for="be">Energy<select id="be"><option value="">No change<option>1<option>2<option>3<option>4<option>5</select></label>
+<label for="bq">How well we play it<select id="bq"><option value="">No change<option value="1">Shaky<option value="2">Solid<option value="3">Strong</select></label>
+<label for="bw">Status<select id="bw"><option value="">No change<option value="r">Ready to play<option value="l">Still learning</select></label></div>
+<div class="row"><button class="main">Apply to ticked songs</button><button type="button" class="ghost" id="ball">Tick all shown</button><button type="button" class="ghost" id="bx">Done</button></div></form>
+<ul id="list"></ul></div></section>
+<section class="band" style="background:var(--deep)"><div class="in"><p style="font-size:14px">Songs and shows are saved only in this browser. Use "Copy my songs" to keep a backup or move them to another device.</p></div></section>
+<style>
+#stage{position:fixed;inset:0;background:#fff;color:#000;z-index:9;overflow:auto;padding:16px max(4vw,16px)}#stage ol{margin:16px 0;padding-left:1.5em;font:600 clamp(26px,5.5vw,52px)/1.3 "Oswald","Arial Narrow",sans-serif}
+#stage li small{font:600 .45em "Work Sans",sans-serif;margin-left:.6em;white-space:nowrap}#stage .row button{background:#eee}#stage .row [aria-pressed=true]{background:#000;color:#fff}
+</style>
+<div id="stage" role="dialog" aria-modal="true" aria-label="Stage view" hidden><div class="row" id="tabs"></div><ol id="big"></ol></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='setlist-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const secs=v=>{const m=String(v||'').trim().match(/^(\d+)(?::(\d{1,2}))?$/);const s=m?m[1]*60+ +(m[2]||0):0;return s>0&&s<3600?s:240};
+let idn=0;const nid=()=>Date.now().toString(36)+(idn++);
+const std=u=>{u=String(u||'').trim();return/^(standard|e standard|std)$/i.test(u)?'':u};
+const parse=l=>{const p=l.split(/\t|\|/.test(l)?/\t|\|/:',').map(x=>x.trim());return{id:nid(),t:p[0],s:p[1]||'',k:p[2]||'',b:parseInt(p[3])||'',l:secs(p[4]),e:Math.min(5,Math.max(1,parseInt(p[5])||3)),r:/^[oc]$/.test(p[6])?p[6]:'',a:p[7]||'',y:p[8]||'',u:std(p[9]),q:+p[10]>0&&+p[10]<4?+p[10]:2,w:p[11]==='l'?'l':'',o:p.slice(12).join(', ')}};
+const SAMPLE=`Neon Porch Light|Dana|E|132|3:40|5|o
+Last Call Larry|Mike|A|124|3:25|4
+Copper Wire|Dana|Em|96|4:10|3
+Two Dollar Radio|Mike|G|118|3:30|4
+Slow Boat Home|Dana|C|68|4:30|1
+Gravel and Gold|Rita|D|110|3:50|3
+Saturday Teeth|Rita|A|140|3:05|5|o
+Paper Crown|Dana|F|82|4:05|2
+Kickstand|Mike|E|128|3:15|4
+Motel Carpet|Rita|Bm|102|4:20|3
+Blue Ticket|Mike|G|76|4:15|2
+Run It Back|Dana|D|136|3:35|5|c
+Hometown Static|Rita|C|112|3:45|3
+Dime Store Halo|Mike|A|120|3:20|4
+Window Seat|Dana|Am|72|4:40|1
+Big Loud Nothing|Rita|E|144|3:10|5
+Cherry Cola Moon|Dana|G|108|3:55|3
+Fix the Fender|Mike|D|126|3:30|4
+Harbor Lane|Rita|F|88|4:00|2
+Lucky Number Nine|Mike|Bb|130|3:25|4
+Ten Foot Tall|Dana|A|138|3:40|5
+Borrowed Boots|Mike|C|114|3:35|3
+Quiet Hours|Rita|Em|70|4:25|1
+Dance Like Debbie|Rita|G|128|3:50|5
+Back Seat Choir|Dana|D|116|4:05|4
+Tin Roof|Mike|E|98|3:45|3
+Good Kind of Trouble|Rita|A|122|3:30|4
+Miles of Orange|Dana|F#m|104|4:10|3
+Sweet Nobody|Mike|C|78|4:00|2
+Turn the Amp Up|Dana|E|146|3:20|5|c
+Highway Perfume|Rita|G|112|3:55|3
+Pocket Aces|Mike|Am|126|3:15|4
+Jukebox Saint|Dana|D|120|3:40|4
+Rain on Vinyl|Rita|Bm|84|4:20|2
+One More Round|Mike|A|134|4:05|5|c
+Painted Floor|Dana|G|106|3:50|3
+Shotgun Sunday|Rita|E|130|3:25|4
+Old Photograph Eyes|Mike|F|74|4:15|1
+Whole Lotta Wednesday|Dana|C|124|3:30|4
+Firefly Jar|Rita|D|100|3:45|3
+Stay Out Late|Mike|G|138|3:35|5
+Half the Moon|Dana|Em|90|4:10|2`;
+let bulk=false,sel=new Set(),S,undo=[],open=null,edit=null,tab=0,busy=false;
+const fresh=()=>{const songs=SAMPLE.split('\n').map(parse);const set=(k,v,...T)=>songs.forEach(x=>T.includes(x.t)&&(x[k]=v));set('q',1,'Motel Carpet','Quiet Hours','Harbor Lane','Miles of Orange','Two Dollar Radio');set('q',3,'Neon Porch Light','Saturday Teeth','Run It Back','Ten Foot Tall','Turn the Amp Up','One More Round','Kickstand','Dance Like Debbie','Tin Roof','Copper Wire','Pocket Aces','Last Call Larry');set('u','Drop D','Big Loud Nothing','Fix the Fender','Run It Back','Firefly Jar');set('u','Capo 2','Window Seat','Sweet Nobody');set('w','l','Jukebox Saint');set('o','Dana starts alone, band in at verse two','Slow Boat Home');const ids=songs.slice(0,14).map(x=>x.id);return{songs,sets:[],sample:true,opt:{venue:'The Rusty Anchor',n:3,m:45,g:20,slow:true,singer:true,key:true,rep:true,shaky:true,tune:true,date:''},gigs:[{id:nid(),venue:'The Rusty Anchor',date:'Sample show',ids,titles:[songs.slice(0,14).map(x=>x.t)]}]}};
+const sync=()=>{const w=S.shows.find(x=>x.id===S.cur);if(w){w.opt={...S.opt};w.sets=S.sets}};
+const ready=()=>{S.opt.shaky??=true;S.opt.tune??=true;S.opt.date??='';if(!S.shows?.length){S.cur=nid();S.shows=[{id:S.cur,opt:{...S.opt},sets:S.sets}]}delete S.live;for(const k of['ps','pq','py'])S.opt[k]??=''};
+const showName=o=>(o.venue.trim()||'Untitled show')+(o.date?', '+new Date(o.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'');
+const drawShows=()=>{sync();$('shows').innerHTML=[...S.shows].sort((a,b)=>(a.opt.date||'9').localeCompare(b.opt.date||'9')).map(w=>`<button class="ghost" data-w="${w.id}" aria-pressed="${w.id===S.cur}">${esc(showName(w.opt))}</button>`).join('')+'<button class="ghost" data-w="+">New show</button><button class="ghost" data-w="=">Copy this show</button>'+(S.shows.length>1?'<button class="ghost" data-w="-">Delete this show</button>':'')};
+const load=id=>{const w=S.shows.find(x=>x.id===id),m=M();S.cur=id;S.opt={...w.opt};S.sets=w.sets.map(z=>z.filter(y=>m.has(y.id)));open=null;ready();if(!S.sets.flat().length&&S.songs.length)build();opts();draw()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mark=()=>{undo.push(JSON.stringify(S));if(undo.length>40)undo.shift()};
+const say=t=>$('msg').textContent=t;
+const M=()=>new Map(S.songs.map(x=>[x.id,x]));
+const time=a=>a.reduce((n,x)=>n+x.l,0)+Math.max(0,a.length-1)*S.opt.g;
+const last=()=>{const v=S.opt.venue.trim().toLowerCase(),d=S.opt.date||'9999';if(!v)return new Set();const w=S.shows.filter(w=>w.id!==S.cur&&w.opt.venue.trim().toLowerCase()===v&&(w.opt.date||'0')<=d&&w.sets.flat().length).sort((a,b)=>(b.opt.date||'0').localeCompare(a.opt.date||'0'))[0];return new Set(w?w.sets.flat().map(y=>y.id):[])};
+const fits=x=>{const o=S.opt;return x.w!=='l'&&(!o.ps||sk(x.s)===o.ps)&&(x.q||2)>=(+o.pq||1)&&(!o.py||(x.y||'')===o.py)};
+/* Lower is better: time accuracy, an energy arc, and the chosen rules. */
+const styles=()=>[...new Set(S.songs.map(x=>x.y).filter(Boolean))];
+const cost=(a,seen,si=0,st=[])=>{const o=S.opt,n=a.length;let c=Math.abs(time(a)-o.m*60)/25+Math.max(0,time(a)-o.m*60)/20;
+a.forEach((x,i)=>{if(o.style&&st.length&&x.y!==st[si%st.length])c+=12;const Q=x.q||2,nx=a[i+1];if(o.shaky&&Q===1){c+=nx?[0,16,9,0][nx.q||2]:14;if(!i)c+=8}if(o.tune&&i&&(a[i-1].u||'')!==(x.u||''))c+=4;const p=n<2?0:i/(n-1),want=p<.1?4.5:p<.75?3.6-1.1*Math.sin((p-.1)*4.8):3.5+1.5*(p-.75)*4;c+=Math.abs(x.e-want)*.7;
+if(x.r==='o')c+=i?3:-3;if(x.r==='c')c+=i===n-1?-3:3;if(o.rep&&seen.has(x.id))c+=2.5;
+const q=a[i-1],r=a[i-2];if(q){if(o.slow&&q.e<3&&x.e<3)c+=9;if(o.key&&x.k&&q.k===x.k)c+=3;if(o.singer&&!o.ps&&r&&x.s&&q.s===x.s&&r.s===x.s)c+=8}});return c};
+const build=()=>{const map=M(),seen=last(),o=S.opt,cap=o.m*60,st=styles();
+const locks=Array.from({length:o.n},(_,i)=>(S.sets[i]||[]).map((x,j)=>({...x,j})).filter(x=>x.lock&&map.has(x.id)));
+const held=new Set(locks.flat().map(x=>x.id));
+const pool=S.songs.filter(x=>!held.has(x.id)&&fits(x)).map(x=>[Math.random()+(o.rep&&seen.has(x.id)?.6:0),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const sets=locks.map((L,si)=>{const a=[];let left=[...L];for(;;){const at=left.findIndex(x=>x.j===a.length);if(at>=0){a.push({x:map.get(left[at].id),lock:true});left.splice(at,1);continue}
+const t=time([...a.map(y=>y.x),...left.map(y=>map.get(y.id))]);if(!pool.length||t+110>cap)break;const w=o.style&&st.length?pool.findIndex(x=>x.y===st[si%st.length]):0;a.push({x:pool.splice(Math.max(0,w),1)[0]})}
+left.forEach(y=>a.push({x:map.get(y.id),lock:true}));return a});
+const C=sets.map((a,i)=>cost(a.map(y=>y.x),seen,i,st)),slots=sets.flatMap((a,i)=>a.map((y,j)=>[i,j,y.lock])).filter(z=>!z[2]);
+if(slots.length)for(let k=0;k<9000;k++){const [i,j]=slots[Math.random()*slots.length|0],A=sets[i][j];
+if(pool.length&&Math.random()<.35){const p=Math.random()*pool.length|0,old=A.x;A.x=pool[p];const c=cost(sets[i].map(y=>y.x),seen,i,st);if(c<=C[i]){C[i]=c;pool[p]=old}else A.x=old}
+else{const [u,v]=slots[Math.random()*slots.length|0],B=sets[u][v];[A.x,B.x]=[B.x,A.x];const c=cost(sets[i].map(y=>y.x),seen,i,st),d=u===i?0:cost(sets[u].map(y=>y.x),seen,u,st);if(c+d<=C[i]+(u===i?0:C[u])){C[i]=c;if(u!==i)C[u]=d}else[A.x,B.x]=[B.x,A.x]}}
+S.sets=sets.map(a=>a.map(y=>({id:y.x.id,lock:!!y.lock})));
+const short=sets.some(a=>time(a.map(y=>y.x))<cap-240);
+return short?'Not enough songs match your criteria to fill every set. Loosen the criteria, add songs, or shorten the sets.':'Sets ready. Lock the songs you like, then choose Create sets again to change the rest.'};
+const warn=a=>{const o=S.opt,w=[];let s=0,k=0,v=0;a.forEach((x,i)=>{const q=a[i-1],r=a[i-2];if(!q)return;if(q.e<3&&x.e<3)s++;if(x.k&&q.k===x.k)k++;if(r&&x.s&&q.s===x.s&&r.s===x.s)v++});
+if(o.slow&&s)w.push('slow songs back to back');if(o.key&&k)w.push('same key back to back');if(o.singer&&!o.ps&&v)w.push('one singer three in a row');const sh=a.filter((x,i)=>(x.q||2)===1&&(a[i+1]?.q||2)!==3).length;if(o.shaky&&sh)w.unshift(sh+' shaky song'+(sh>1?'s':'')+' without a strong one next');const tc=a.filter((x,i)=>i&&(a[i-1].u||'')!==(x.u||'')).length;return(w.length?'Check: '+w.join(', ')+'. ':'')+(tc?tc+' tuning change'+(tc>1?'s':'')+'.':'')};
+const HUES=['#14489c','#e07a00','#1a936f','#c2378a','#7a4fd0','#0e9fb5','#8a5a2b','#b79500'],sk=v=>(v||'').trim().toLowerCase();
+const hue=v=>{if(!sk(v))return'#a3adbd';const k=[...new Set(S.songs.map(x=>sk(x.s)).filter(Boolean))].indexOf(sk(v));return HUES[(k<0?0:k)%HUES.length]};
+const QN=['','shaky','solid','strong'];const tags=x=>[(x.q||2)!==2&&`<span class="tag q${x.q}">${QN[x.q]}</span>`,x.u&&`<span class="tag">${esc(x.u)}</span>`,x.w==='l'&&'<span class="tag">still learning</span>'].filter(Boolean).join(' ');
+const meta=x=>[x.a,x.s&&'sung by '+x.s,x.k,x.b&&x.b+' BPM',mmss(x.l)].filter(Boolean).map(esc).join(' · ');
+const draw=()=>{const map=M(),seen=last(),o=S.opt;
+$('papers').innerHTML=S.sets.map((z,i)=>{const a=z.map(y=>map.get(y.id));return`<article class="paper" data-si="${i}"><header><h2>Set ${i+1}</h2><span>${mmss(time(a))} of ${o.m}:00</span></header>
+<p class="cap">How well you play each song: short is shaky, tall is strong. Tap a bar to see its song.</p><div class="bars">${a.map((x,j)=>`<button data-a="bar" data-id="${x.id}" aria-expanded="${open===x.id}" aria-label="Song ${j+1}, ${esc(x.t)}, ${QN[x.q||2]}, ${x.s?'sung by '+esc(x.s):'no singer set'}" title="${esc(x.t)}"><i style="height:${[0,30,65,100][x.q||2]}%;background:${hue(x.s)}"></i></button>`).join('')}</div>
+<div class="key">${[...new Map(a.map(x=>[sk(x.s),x.s])).values()].sort((p,q)=>!p-!q||p.localeCompare(q)).map(v=>`<span><i style="background:${hue(v)}"></i>${v?esc(v):'No singer set'}</span>`).join('')}</div>
+<ol>${z.map((y,j)=>{const x=a[j],on=open===y.id;return`<li data-id="${y.id}"><div class="song"><button class="grip" tabindex="-1" aria-hidden="true" title="Drag to move">⠿</button><button class="t" data-a="open" data-id="${y.id}" aria-expanded="${on}"><b>${j+1}. ${esc(x.t)}</b><small>${meta(x)}${seen.has(x.id)?' · in your last show here':''} ${tags(x)}</small></button><button class="lock" data-a="lock" data-id="${y.id}" aria-pressed="${!!y.lock}" aria-label="Lock ${esc(x.t)}">${y.lock?'Locked':'Lock'}</button></div>
+${on?`${x.o?`<p class="note">${esc(x.o)}</p>`:''}<div class="acts">${[['swap','Swap'],['up','Up'],['down','Down'],['next','Next set'],['cut','Remove'],['edit','Edit song']].filter(b=>b[0]!=='next'||S.sets.length>1).map(b=>`<button data-a="${b[0]}" data-id="${y.id}">${b[1]}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol><p class="note">${warn(a)||'Tap a song to swap or move it.'}</p></article>`}).join('');
+const q=$('q').value.toLowerCase(),used=new Set(S.sets.flat().map(y=>y.id));
+$('list').innerHTML=S.songs.filter(x=>[x.t,x.s,x.a,x.y,x.u,QN[x.q||2],x.w==='l'?'still learning':'ready'].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t)).map(x=>`<li>${bulk?`<input type="checkbox" class="pk" data-pk="${x.id}" ${sel.has(x.id)?'checked':''} aria-label="Tick ${esc(x.t)}">`:''}<div><b>${esc(x.t)}</b><small>${meta(x)} · energy ${x.e}${x.y?' · '+esc(x.y):''}${x.r?x.r==='o'?' · opener':' · closer':''}${x.o?' · '+esc(x.o):''} ${tags({...x,q:2})}</small></div><select data-q="${x.id}" aria-label="How well we play ${esc(x.t)}">${[1,2,3].map(n=>`<option value="${n}" ${(x.q||2)===n?'selected':''}>${QN[n][0].toUpperCase()+QN[n].slice(1)}</option>`).join('')}</select>${used.has(x.id)||!S.sets.length?'':`<button data-a="put" data-id="${x.id}" aria-label="Add ${esc(x.t)} to a set">Use</button>`}<button data-a="edit" data-id="${x.id}" aria-label="Edit ${esc(x.t)}">Edit</button><button data-a="del" data-id="${x.id}" aria-label="Delete ${esc(x.t)}">Delete</button></li>`).join('')||'<li>No songs found.</li>';
+$('count').textContent=S.songs.length+' songs, '+mmss(S.songs.reduce((n,x)=>n+x.l,0))+' of music';
+$('venues').innerHTML=[...new Set(S.shows.map(w=>w.opt.venue).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+$('tunings').innerHTML=[...new Set(['Standard','Half step down','Drop D','Capo 2','Acoustic',...S.songs.map(x=>x.u).filter(Boolean)])].map(v=>`<option value="${esc(v)}">`).join('');$('bn').textContent=sel.size?sel.size+' ticked':'Tick songs below';drawShows();fill();
+$('sampleNote').hidden=!S.sample;$('undo').disabled=!undo.length;save()};
+const fill=()=>{const put=(id,any,L)=>{const v=S.opt[id];if(v&&!L.some(x=>x[0]===v))S.opt[id]='';$(id).innerHTML=`<option value="">${any}`+L.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}`).join('');$(id).value=S.opt[id]};
+put('ps','Any singer',[...new Map(S.songs.filter(x=>sk(x.s)).map(x=>[sk(x.s),x.s.trim()]))].sort());put('py','Any style',styles().sort().map(y=>[y,y]));$('pq').value=S.opt.pq;const n=S.songs.filter(fits).length;$('match').textContent=`${n} of ${S.songs.length} songs match.`+(S.songs.some(x=>x.w==='l')?' Songs you\'re still learning are left out.':'')};
+const opts=()=>{for(const k of['date','venue','n','m','g'])$(k).value=S.opt[k];for(const k of['slow','singer','key','rep','style','shaky','tune'])$(k).checked=!!S.opt[k]};
+const text=()=>{const map=M();return(S.opt.venue?S.opt.venue+'\n\n':'')+S.sets.map((z,i)=>`SET ${i+1} (${mmss(time(z.map(y=>map.get(y.id))))})\n`+z.map((y,j)=>{const x=map.get(y.id);return`${j+1}. ${x.t}${x.k||x.u?' ('+[x.k,x.u].filter(Boolean).join(', ')+')':''}`}).join('\n')).join('\n\n')};
+const clip=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{$('pf').hidden=false;$('pt').value=t;$('pt').focus();$('pt').select();say('Copying was blocked. The text is in the box below, selected for you.')}};
+const bigDraw=()=>{const map=M();tab=Math.min(tab,S.sets.length-1);$('tabs').innerHTML=S.sets.map((_,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">Set ${i+1}</button>`).join('')+'<button data-tab="x">Close</button>';$('big').innerHTML=S.sets[tab].map(y=>{const x=map.get(y.id);return`<li>${esc(x.t)}<small>${[x.k,x.u].filter(Boolean).map(esc).join(', ')}</small></li>`}).join('')};
+const closeStage=()=>{$('stage').hidden=true;$('stageBtn').focus()};
+const form=x=>{edit=x?.id||null;$('sfm').textContent='';$('sf').reset();if(x){$('ft').value=x.t;$('fs').value=x.s;$('fa').value=x.a||'';$('fy').value=x.y||'';$('fq').value=x.q||2;$('fu').value=x.u||'';$('fw').value=x.w||'';$('fn').value=x.o||'';$('fk').value=x.k;$('fb').value=x.b;$('fl').value=mmss(x.l);$('fe').value=x.e;$('fr').value=x.r}else{$('fe').value=3;$('fq').value=2}$('pf').hidden=$('spf').hidden=true;$('sf').hidden=false;$('sf').scrollIntoView({block:'center'});$('ft').focus({preventScroll:true})};
+const act=(a,id)=>{const i=S.sets.findIndex(z=>z.some(y=>y.id===id)),z=S.sets[i],j=z?z.findIndex(y=>y.id===id):-1;
+if(a==='bar'){open=open===id?null:id;draw();if(open)document.querySelector(`#papers li[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'});return}
+if(a==='open'){open=open===id?null:id;return draw()}
+if(a==='edit')return form(S.songs.find(x=>x.id===id));
+if(a==='swap'){const used=new Set(S.sets.flat().map(y=>y.id)),map=M(),seen=last(),c=S.songs.filter(x=>!used.has(x.id)&&fits(x)).map(x=>{const t=z.map(y=>map.get(y.id));t[j]=x;return[cost(t,seen,i,styles()),x]}).sort((p,q)=>p[0]-q[0]).slice(0,4);if(!c.length)return say('No other songs match your criteria.');mark();const n=c[Math.random()*c.length|0][1];z[j]={id:n.id,lock:false};open=n.id;say('Swapped in '+n.t+'. Undo brings the old one back.');return draw()}
+if((a==='up'&&!j)||(a==='down'&&j===z.length-1))return;
+mark();
+if(a==='lock')z[j].lock=!z[j].lock;
+if(a==='up')[z[j-1],z[j]]=[z[j],z[j-1]];
+if(a==='down')[z[j+1],z[j]]=[z[j],z[j+1]];
+if(a==='next')S.sets[(i+1)%S.sets.length].push(...z.splice(j,1));
+if(a==='cut')z.splice(j,1);
+if(a==='put'){const map=M(),k=S.sets.map((s,n)=>[time(s.map(y=>map.get(y.id))),n]).sort((p,q)=>p[0]-q[0])[0][1];S.sets[k].push({id,lock:false});say('Added to the end of set '+(k+1)+'.')}
+if(a==='del'){S.songs=S.songs.filter(x=>x.id!==id);S.sets=S.sets.map(s=>s.filter(y=>y.id!==id));S.shows.forEach(w=>w.sets=w.sets.map(s=>s.filter(y=>y.id!==id)));sel.delete(id);say('Song deleted. Undo brings it back.')}
+draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!busy){const{a,id}=b.dataset;act(a,id);document.querySelector(`[data-a="${a}"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}});
+$('spin').onclick=()=>{if(busy)return;if(!S.songs.length)return say('Add some songs first.');busy=true;let k=0;const fin=()=>{mark();open=null;const t=build();busy=false;$('spin').textContent='Create sets';draw();say(t)};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();const iv=setInterval(()=>{if(k++>11){clearInterval(iv);fin()}else $('spin').textContent=S.songs[Math.random()*S.songs.length|0].t},65)};
+const undoIt=()=>{if(!undo.length||busy)return;S=JSON.parse(undo.pop());ready();opts();draw();say('Undone.')};$('undo').onclick=undoIt;
+for(const k of['ps','pq','py','date','venue','n','m','g','slow','singer','key','rep','style','shaky','tune'])$(k).addEventListener('change',e=>{const x=e.target;mark();const lim={m:[10,180,45],g:[0,180,20],n:[1,4,3]}[k];S.opt[k]=x.type==='checkbox'?x.checked:lim?Math.min(lim[1],Math.max(lim[0],x.value===''?lim[2]:Math.round(+x.value))):x.value;opts();draw();say(k==='date'||k==='venue'?'Show details saved.':'Choose Create sets to apply the change.')});
+$('copy').onclick=()=>clip(text(),'Setlist copied. Paste it into your band chat.');
+$('backup').onclick=()=>clip(S.songs.map(x=>[x.t,x.s,x.k,x.b,mmss(x.l),x.e,x.r,x.a,x.y,x.u,x.q||2,x.w,x.o].join(' | ')).join('\n'),'Songs copied. Paste them somewhere safe.');
+$('stageBtn').onclick=()=>{if(!S.sets.length)return;$('stage').hidden=false;bigDraw();$('tabs').firstChild.focus()};
+$('tabs').onclick=e=>{const t=e.target.dataset.tab;if(t==='x')closeStage();else if(t){tab=+t;bigDraw();$('tabs').children[tab].focus()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stage').hidden)closeStage()});
+$('addBtn').onclick=$('addGo').onclick=()=>form();$('sfx').onclick=()=>$('sf').hidden=true;$('pfx').onclick=()=>$('pf').hidden=true;
+$('pasteBtn').onclick=()=>{$('sf').hidden=$('spf').hidden=true;$('pf').hidden=false;$('prep').checked=S.sample;$('pt').focus()};$('q').oninput=()=>draw();
+$('sf').onsubmit=e=>{e.preventDefault();const t=$('ft').value.trim();if(!t)return;mark();const isNew=!edit;if(isNew&&S.sample){S.songs=[];S.sets=[];S.gigs=[];S.opt.venue='';S.sample=false;opts()}const x={...(S.songs.find(y=>y.id===edit)||{}),id:edit||nid(),t,s:$('fs').value.trim(),a:$('fa').value.trim(),y:$('fy').value.trim(),q:+$('fq').value||2,u:std($('fu').value),w:$('fw').value,o:$('fn').value.trim(),k:$('fk').value.trim(),b:+$('fb').value||'',l:secs($('fl').value),e:+$('fe').value,r:$('fr').value};const i=S.songs.findIndex(y=>y.id===edit);i<0?S.songs.push(x):S.songs[i]=x;const y=x.y,w=x.s;$('sf').reset();if(isNew){$('fe').value=3;$('fq').value=2;$('fy').value=y;$('fs').value=w;$('sfm').textContent='Saved '+t+'. Add the next one, or choose Done.';$('ft').focus()}else $('sf').hidden=true;if(isNew&&!S.sets.flat().length)build();draw();say('Saved '+t+'. Choose Create sets to use your latest songs.')};
+$('pf').onsubmit=e=>{e.preventDefault();let a=$('pt').value.split('\n').filter(l=>l.trim()).map(parse).filter(x=>x.t);if(!a.length)return $('pt').focus();mark();const had=new Set($('prep').checked?[]:S.songs.map(x=>x.t.toLowerCase()));a=a.filter(x=>{const k=x.t.toLowerCase();return!had.has(k)&&had.add(k)});
+if($('prep').checked){S.songs=a;S.sets=[];if(S.sample)S.gigs=[];S.sample=false}else S.songs.push(...a);$('pf').reset();$('pf').hidden=true;const t=S.sets.length?'':build();draw();say(a.length+' songs added. '+t);scrollTo({top:0})};
+
+/* Playlist CSV import: Exportify's column names, with simpler headings accepted too. */
+const csv=t=>{t=t.replace(/^\uFEFF/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';const R=[];let r=[],c='',q=false;
+for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===sep){r.push(c);c=''}else if(h==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=h}
+if(c||r.length){r.push(c);R.push(r)}return R.filter(x=>x.some(y=>y.trim()))};
+const tidy=t=>t.replace(/\s+-\s+(?=[^-]*\b(remaster(ed)?|radio edit|single version|album version|mono|stereo)\b).*$/i,'').replace(/\s*[(\[](?=[^)\]]*\b(remaster(ed)?|feat|ft|album version|single version)\b)[^)\]]*[)\]]/ig,'').trim()||t;
+const NOTE=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const fromCsv=(text,style)=>{const[H,...rows]=csv(text);if(!H)return null;const hd=H.map(x=>x.trim().toLowerCase()),col=(...n)=>{for(const k of n){const i=hd.indexOf(k);if(i>=0)return i}return -1};
+const ct=col('track name','title','song','name'),ca=col('artist name(s)','artist name','artist','artists'),cd=col('track duration (ms)','duration (ms)','duration_ms'),cl=col('length','duration','time'),ck=col('key'),cm=col('mode'),cb=col('tempo','bpm'),ce=col('energy');if(ct<0)return null;
+return rows.map(r=>{const g=i=>i<0?'':(r[i]??'').trim(),ms=+g(cd),kv=g(ck),en=g(ce),E=parseFloat(en);
+const key=/^\d+$/.test(kv)?(+kv<12?NOTE[+kv]+(g(cm)==='0'?'m':''):''):kv==='-1'?'':kv.slice(0,5);
+return{id:nid(),t:tidy(g(ct)),a:g(ca).replace(/\\,/g,',').replace(/\s*;\s*/g,', '),s:'',k:key,b:Math.round(+g(cb))||'',l:ms>0?Math.min(3599,Math.round(ms/1000)):secs(g(cl)),e:en===''||isNaN(E)?3:E<=1&&(/\./.test(en)||E===0)?(E<.35?1:E<.5?2:E<.7?3:E<.85?4:5):Math.min(5,Math.max(1,Math.round(E))),r:'',y:style,sp:1,q:2,u:'',w:'',o:''}}).filter(x=>x.t)};
+const spOpen=()=>{$('sf').hidden=$('pf').hidden=true;$('spf').hidden=false;$('spr').checked=S.sample;$('spm').textContent='';$('spf').scrollIntoView({block:'center'})};
+$('spBtn').onclick=$('spGo').onclick=spOpen;$('spc').onclick=()=>{$('spf').hidden=true};
+$('spf').onsubmit=async e=>{e.preventDefault();const F=[...$('spx').files];if(!F.length){$('spm').textContent='Choose a CSV file first.';return}
+const got=[],bad=[];for(const f of F){let a=null;try{a=fromCsv(await f.text(),$('spy').checked?f.name.replace(/\.csv$/i,'').replace(/\s*\(\d+\)$/,'').replace(/_+/g,' ').trim():'')}catch{}a?.length?got.push(...a):bad.push(f.name)}
+if(!got.length){$('spm').textContent='No songs found. The file needs a heading row with a "Track Name" or "Title" column.';return}
+mark();const rep=$('spr').checked;if(rep){S.songs=[];S.sets=[];if(S.sample){S.gigs=[];S.opt.venue=''}S.sample=false}
+const id=x=>(x.t+'~'+(x.a||'')).toLowerCase(),had=new Set(S.songs.map(id));let n=0;got.forEach(x=>{if(!had.has(id(x))){had.add(id(x));S.songs.push(x);n++}});
+$('spf').reset();$('spf').hidden=true;open=null;const t=S.sets.flat().length?'Choose Create sets to use them.':build();opts();draw();const d=got.length-n;say(`${n} songs imported${d?`, ${d} duplicates skipped`:''}${bad.length?`. Could not read ${bad.join(', ')}`:''}. ${t}`);scrollTo({top:0});$('spin').focus({preventScroll:true})};
+
+$('shows').onclick=e=>{const w=e.target.dataset.w;if(!w||busy)return;if(w===S.cur)return;sync();if(w==='+'||w==='='){mark();const id=nid();S.shows.push({id,opt:{...S.opt,date:'',venue:w==='='?S.opt.venue:''},sets:w==='='?JSON.parse(JSON.stringify(S.sets)):[]});load(id);say(w==='='?'Copied. Set the new date and venue.':'New show started. Add the venue and date.');$('venue').focus()}
+else if(w==='-'){mark();S.shows=S.shows.filter(x=>x.id!==S.cur);load(S.shows[0].id);say('Show deleted. Undo brings it back.')}
+else{mark();load(w);say('Opened '+showName(S.opt)+'.')}};
+/* Rate and bulk edit */
+$('list').addEventListener('change',e=>{const{q,pk}=e.target.dataset;if(q){mark();S.songs.find(x=>x.id===q).q=+e.target.value;draw();document.querySelector(`[data-q="${CSS.escape(q)}"]`)?.focus({preventScroll:true});say('Rating saved. Choose Create sets to use it.')}if(pk){e.target.checked?sel.add(pk):sel.delete(pk);$('bn').textContent=sel.size?sel.size+' ticked':'Tick songs below'}});
+const bulkSet=v=>{bulk=v;sel.clear();$('bf').hidden=!v;$('bulkBtn').setAttribute('aria-expanded',v);draw()};
+$('bulkBtn').onclick=()=>bulkSet(!bulk);$('bx').onclick=()=>bulkSet(false);
+$('ball').onclick=()=>{document.querySelectorAll('[data-pk]').forEach(x=>sel.add(x.dataset.pk));draw()};
+$('bf').onsubmit=e=>{e.preventDefault();const g=k=>$(k).value.trim(),c={};if(g('bs'))c.s=g('bs');if(g('by'))c.y=g('by');if(g('bu'))c.u=std(g('bu'));if(g('be'))c.e=+g('be');if(g('bq'))c.q=+g('bq');if(g('bw'))c.w=g('bw')==='l'?'l':'';
+if(!sel.size||!Object.keys(c).length)return $('bn').textContent=sel.size?'Fill in at least one box':'Tick some songs first';mark();S.songs.forEach(x=>sel.has(x.id)&&Object.assign(x,c));const n=sel.size;sel.clear();$('bf').reset();draw();$('bn').textContent=n+' songs updated. Tick more, or choose Done.';say(n+' songs updated. Choose Create sets to use the changes.')};
+/* Drag to reorder, within a set or between sets */
+let drag=null;const clr=()=>document.querySelectorAll('#papers .over,#papers .under').forEach(x=>x.classList.remove('over','under'));
+$('papers').addEventListener('pointerdown',e=>{const h=e.target.closest('.grip');if(!h||busy)return;e.preventDefault();const li=h.closest('li');drag={id:li.dataset.id,to:null};li.classList.add('drag');h.setPointerCapture(e.pointerId)});
+$('papers').addEventListener('pointermove',e=>{if(!drag)return;clr();drag.to=null;if(e.clientY<70)scrollBy(0,-14);if(e.clientY>innerHeight-70)scrollBy(0,14);const el=document.elementFromPoint(e.clientX,e.clientY),li=el?.closest('#papers li'),pp=el?.closest('.paper');
+if(li){const b=li.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;li.classList.add(after?'under':'over');drag.to={id:li.dataset.id,after}}else if(pp)drag.to={si:+pp.dataset.si}});
+const drop=()=>{if(!drag)return;const{id,to}=drag;drag=null;clr();document.querySelector('#papers .drag')?.classList.remove('drag');if(!to||to.id===id)return;mark();const from=S.sets.find(z=>z.some(y=>y.id===id)),it=from.splice(from.findIndex(y=>y.id===id),1)[0];
+if(to.id){const z=S.sets.find(z=>z.some(y=>y.id===to.id));z.splice(z.findIndex(y=>y.id===to.id)+(to.after?1:0),0,it)}else S.sets[to.si].push(it);draw()};
+$('papers').addEventListener('pointerup',drop);$('papers').addEventListener('pointercancel',()=>{if(drag)drag.to=null;drop()});
+const F=['ft','fs','fk','fb','fl','fe','fr','pt','q','fa','fy','fq','fu','fw','fn'],h=window.claude?.hot;
+const start=d=>{try{S=d.S||JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.songs){S=fresh();ready();build()}ready();undo=d.undo||[];edit=d.edit||null;opts();if(d.f){F.forEach((k,i)=>$(k).value=d.f[i]??'');$('sf').hidden=d.h[0];$('pf').hidden=d.h[1];$('prep').checked=d.h[2]}draw();};
+h?.snapshot?.(()=>({S,undo,edit,f:F.map(k=>$(k).value),h:[$('sf').hidden,$('pf').hidden,$('prep').checked]}));
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script></body></html>
