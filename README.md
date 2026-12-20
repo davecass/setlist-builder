@@ -1,4 +1,4 @@
-# Setlist builder
+# Setlist Builder
 
 Creates timed setlists for a band from its own song list. Songs can be rated shaky, solid or strong, and the builder follows shaky songs with strong ones.
 
