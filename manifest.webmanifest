@@ -1,0 +1,10 @@
+{
+  "name": "Setlist builder",
+  "short_name": "Setlists",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14489c",
+  "theme_color": "#14489c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

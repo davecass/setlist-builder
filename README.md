@@ -2,7 +2,7 @@
 
 Creates timed setlists for a band from its own song list. Songs can be rated shaky, solid or strong, and the builder follows shaky songs with strong ones.
 
-Everything is in `index.html`. There is nothing to install or build.
+The app is in `index.html`. There is nothing to install or build.
 
 ## Run it on a computer
 
@@ -10,7 +10,7 @@ Download the files and double-click `index.html`.
 
 ## Put it online with GitHub Pages
 
-1. Create a repository on GitHub and upload `index.html` and `README.md` to the top level.
+1. Create a repository on GitHub and upload all the files in this repository to the top level.
 2. Open Settings, then Pages.
 3. Under "Build and deployment", choose "Deploy from a branch", then `main` and `/ (root)`, and save.
 4. After a minute or two, the page is at `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
@@ -40,6 +40,8 @@ One song per line. Only the title is required.
 
 Playlist files (CSV) exported from Spotify with Exportify can also be imported.
 
-## Internet connection
+## Use it offline
 
-The page needs a connection to load from GitHub Pages. The fonts come from Google Fonts. Without them, a standard font is used.
+Open the app once while connected, and wait for "Ready to use offline" at the bottom of the page. After that it opens without a connection. When there is a connection, it gets the newest version by itself.
+
+The offline copy is handled by `sw.js`. `manifest.webmanifest` holds the app name and icon.

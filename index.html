@@ -3,6 +3,8 @@
 <title>Band setlist builder</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14489c">
 <meta name="apple-mobile-web-app-title" content="Setlists">
 <meta name="description" content="Setlist builder for cover bands: create timed sets by singer, song quality and style.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;600;700&display=swap">
@@ -114,7 +116,7 @@ form{background:#edf4fd;padding:16px;margin:16px 0}.f{display:grid;grid-template
 <label for="bw">Status<select id="bw"><option value="">No change<option value="r">Ready to play<option value="l">Still learning</select></label></div>
 <div class="row"><button class="main">Apply to ticked songs</button><button type="button" class="ghost" id="ball">Tick all shown</button><button type="button" class="ghost" id="bx">Done</button></div></form>
 <ul id="list"></ul></div></section>
-<section class="band" style="background:var(--deep)"><div class="in"><p style="font-size:14px">Songs and shows are saved only in this browser. Use "Copy my songs" to keep a backup or move them to another device.</p></div></section>
+<section class="band" style="background:var(--deep)"><div class="in"><p style="font-size:14px">Songs and shows are saved only in this browser. Use "Copy my songs" to keep a backup or move them to another device.</p><p id="offline" role="status" style="font-size:14px"></p></div></section>
 <style>
 #stage{position:fixed;inset:0;background:#fff;color:#000;z-index:9;overflow:auto;padding:16px max(4vw,16px)}#stage ol{margin:16px 0;padding-left:1.5em;font:600 clamp(26px,5.5vw,52px)/1.3 "Oswald","Arial Narrow",sans-serif}
 #stage li small{font:600 .45em "Work Sans",sans-serif;margin-left:.6em;white-space:nowrap}#stage .row button{background:#eee}#stage .row [aria-pressed=true]{background:#000;color:#fff}
@@ -305,4 +307,7 @@ const start=d=>{try{S=d.S||JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.s
 h?.snapshot?.(()=>({S,undo,edit,f:F.map(k=>$(k).value),h:[$('sf').hidden,$('pf').hidden,$('prep').checked]}));
 h?.ready?h.ready(start):start(h?.data??{});
 }
+/* Save a copy on this device so the app opens offline. */
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const o=document.getElementById('offline');navigator.serviceWorker.register('sw.js').catch(()=>{o.textContent='Offline use could not be set up. Reload while connected to try again.'});
+navigator.serviceWorker.ready.then(()=>{o.textContent='Ready to use offline.';navigator.storage?.persist?.().catch(()=>{})})}
 </script></body></html>
